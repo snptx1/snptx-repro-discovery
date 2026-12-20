@@ -4,25 +4,33 @@
 # ~1.5 GB instead of pulling the ~3 GB CUDA build. torch_geometric is
 # published independently and works against +cpu builds. The engine runs
 # end to end on CPU; no GPU is required.
+#
+# Requires Python 3.11 (see PYTHON_VERSION.txt). The numerical libraries are
+# pinned exactly: with these versions a fresh install reproduces the committed
+# result files value for value (checked 2026-12-20). Later scikit-learn
+# releases move two regression endpoints of the E8 campaign by a few
+# measurements, and later pyarrow releases need NumPy 2.
 --extra-index-url https://download.pytorch.org/whl/cpu
 
 # Numerics
 torch==2.5.1+cpu
 torch_geometric==2.7.0
-numpy>=1.26,<2
-pandas>=2.0,<3
-scikit-learn>=1.3,<2
-scipy>=1.11
-pyarrow>=14
+numpy==1.26.4
+pandas==2.3.3
+scikit-learn==1.8.0
+scipy==1.17.1
+pyarrow==17.0.0
 
 # Calibration lineage + figures
-duckdb>=1.0
-matplotlib>=3.7
+duckdb==2.0.1
+matplotlib==3.11.2
 pillow>=10
 
 # Chemistry (mirrors snptx[chem], pinned for the reproducibility lock)
 rdkit==2023.9.6
 PyTDC==1.1.15
+# PyTDC imports pkg_resources, which setuptools no longer ships from version 81.
+setuptools<81
 
 # Notebook walkthrough (make notebook)
 jupyter>=1

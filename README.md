@@ -67,14 +67,22 @@ In short: GPU was for deep-learning acquisition experiments; the
 
 ## Quickstart
 
+Requires Python 3.11, `make` and `git`. `make install` stops with a message if
+Python 3.11 is missing.
+
 ```bash
 git clone https://github.com/snptx1/snptx-repro-discovery.git
 cd snptx-repro-discovery
-make install            # .venv + pinned CPU deps (~5 min, ~1.5 GB)
+make install            # .venv + pinned CPU deps (Python 3.11; ~3 min, ~3 GB)
 make test               # fast, no-download determinism regression (~10 s)
 make repro-spine        # E1-E5 spine + E7 discovery + rule cards (CPU, ~5 min; first run downloads TDC)
 make repro-campaign     # E8 end-to-end autonomous campaign + figures (CPU, ~5 min)
 ```
+
+To run it in a browser with nothing installed, open the repository in GitHub
+Codespaces (Code > Codespaces > Create codespace). The container starts on
+Python 3.11 and runs `make install` for you; then run `make test` and
+`make repro-campaign` in its terminal.
 
 Figures land in `preprint/figures/`; the
 campaign roll-up is `preprint/e8_campaign_results.json` and its provenance store is

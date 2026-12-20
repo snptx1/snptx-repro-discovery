@@ -1,0 +1,5 @@
+{
+  "name": "snptx-repro-discovery",
+  "image": "mcr.microsoft.com/devcontainers/python:3.11",
+  "postCreateCommand": "command -v make >/dev/null || (sudo apt-get update && sudo apt-get install -y make); make install"
+}
