@@ -1,8 +1,24 @@
 # snptx-repro-discovery
 
+A calibrated sequential decision engine for molecular property (ADMET) discovery:
+decide when to stop measuring, quantify what the model does not know, and abstain
+wisely.
+
 Public reproducibility artifact for the SNPTX decision engine
 for molecular property discovery. Everything here runs **end to end on CPU**,
 deterministic at `seed=20260905`, from a tagged commit.
+
+[Research](https://snptx1.github.io/snptx-academic/pages/research.html) ·
+[System](https://snptx1.github.io/snptx-academic/pages/system.html#decision-core) ·
+[Preprint 1](https://snptx1.github.io/snptx-academic/index.html#preprint-1) ·
+[Capstone](https://snptx1.github.io/snptx-academic/pages/capstone.html)
+
+<img src="docs/readme/campaign.png" width="820" alt="Six small charts, one for each endpoint of the published campaign, showing the evidence for a shift after each measurement with a GO boundary above and a NO-GO boundary below. Every test ends at the GO boundary: BBB after 38 measurements, AMES after 24, hERG after 18, Solubility after 10, Caco2 after 17 and HIA after 33.">
+
+In the published campaign, six decisions took **140 measurements**, against 357 for
+fixed-sample tests.
+
+## Three coupled decisions
 
 The engine turns ADMET property discovery into three coupled decisions and wires them
 into one autonomous loop:
@@ -12,13 +28,23 @@ into one autonomous loop:
    than a fixed-sample test - 65 vs 99 at the empirical operating point (34% fewer),
    23% fewer on average, with mean realized power 0.85 and Type I 0.043 across the
    effect-size sweep.
+
+   <img src="docs/readme/sprt.png" width="520" alt="Bar chart. Fixed-sample test: 99 measurements. Sequential test: 65 measurements.">
+
 2. **Know what you don't know.** Split-conformal prediction is evaluated under
    leakage-controlled (Murcko scaffold) shift; empirical coverage sits near, and for
    two of three endpoints just below, the 90% target (BBB 0.884, hERG 0.869,
    AMES 0.899; BBB random-split ECE 0.044). Coverage is guaranteed only under
    exchangeability, which scaffold shift breaks, so these are measured diagnostics.
+
+   <img src="docs/readme/coverage.png" width="520" alt="Dot plot of empirical coverage against a 0.90 target. BBB: random 0.878, scaffold 0.884. hERG: random 0.909, scaffold 0.869. AMES: random 0.897, scaffold 0.899.">
+
 3. **Abstain wisely.** Selective prediction lifts retained accuracy from 0.864 to 0.94
    at 70% coverage, under both random and scaffold splits.
+
+   <img src="docs/readme/selective.png" width="520" alt="Line chart of retained accuracy against the share of predictions kept. Random split: 0.864 at full coverage, 0.944 at 70 percent. Scaffold split: 0.884 at full coverage, 0.939 at 70 percent.">
+
+## The campaign
 
 Wired together with a pluggable oracle, a novelty archive, an abductive discovery
 cycle, and DuckDB provenance, the engine runs an **end-to-end autonomous campaign**
@@ -29,7 +55,7 @@ descriptor-endpoint reference), and surfaces **1398** interpretable structure-pr
 cliffs on its two regression endpoints. Every decision is traced from task to
 discovered rule.
 
-## To be fair
+## Limits
 
 This is a retrospective, in-silico reproduction over public libraries. It closes no
 wet-lab loop and makes no clinical-performance claim. Uncertainty-driven label
@@ -67,22 +93,41 @@ In short: GPU was for deep-learning acquisition experiments; the
 
 ## Quickstart
 
-Requires Python 3.11, `make` and `git`. `make install` stops with a message if
-Python 3.11 is missing.
+Needs Python 3.11, `make` and `git`. The first run downloads the public datasets.
+The install takes a few minutes and about 3 GB of disk, the tests about fifteen
+seconds and the campaign five to nine minutes, depending on the machine.
+`make install` stops with a message if Python 3.11 is missing.
 
 ```bash
 git clone https://github.com/snptx1/snptx-repro-discovery.git
 cd snptx-repro-discovery
-make install            # .venv + pinned CPU deps (Python 3.11; ~3 min, ~3 GB)
-make test               # fast, no-download determinism regression (~10 s)
-make repro-spine        # E1-E5 spine + E7 discovery + rule cards (CPU, ~5 min; first run downloads TDC)
-make repro-campaign     # E8 end-to-end autonomous campaign + figures (CPU, ~5 min)
+make install            # .venv + pinned CPU deps (Python 3.11)
+make test               # fast, no-download determinism regression
+make repro-spine        # E1-E5 spine + E7 discovery + rule cards (CPU, about five minutes)
+make repro-campaign     # E8 end-to-end autonomous campaign + figures (CPU)
 ```
 
-To run it in a browser with nothing installed, open the repository in GitHub
-Codespaces (Code > Codespaces > Create codespace). The container starts on
-Python 3.11 and runs `make install` for you; then run `make test` and
-`make repro-campaign` in its terminal.
+The campaign ends with these two lines:
+
+```text
+totals: used 140 vs fixed 357 measurements -> saved 61%
+decisions: 6 GO / 0 NO-GO across 6 endpoints
+```
+
+### In a browser, with nothing installed
+
+1. Sign in to GitHub and open this repository.
+2. Click the green **Code** button, choose the **Codespaces** tab, then
+   **Create codespace on main**.
+3. Wait while the codespace sets itself up. It installs everything it needs.
+4. When the terminal at the bottom of the window shows a prompt, type `make test`
+   and press Enter.
+5. Then type `make repro-campaign` and press Enter.
+
+### Platforms
+
+The install is tested on Linux and in GitHub Codespaces. On a Mac or on Windows,
+use the browser path.
 
 Figures land in `preprint/figures/`; the
 campaign roll-up is `preprint/e8_campaign_results.json` and its provenance store is
@@ -100,7 +145,7 @@ campaign roll-up is `preprint/e8_campaign_results.json` and its provenance store
 ## The engine (vendored under `src/`)
 
 - `intelligence/experiment_design.py` - Wald SPRT sequential stopping
-- `safety/uncertainty.py` - split-conformal, temperature scaling / ECE, MC-dropout
+- `safety/uncertainty.py` - split-conformal prediction, calibration error (ECE), MC-dropout
 - `intelligence/scientific_discovery.py` - novelty archive + abductive discovery cycle
 - `intelligence/catalog.py` - DuckDB experiment lineage
 - `intelligence/surrogate.py` - GP surrogate + EI/UCB/KG/Thompson acquisition
